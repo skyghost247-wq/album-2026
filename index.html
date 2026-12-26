@@ -41,6 +41,114 @@
       width: 100%;
       max-width: 1180px;
       place-items: center;
+      perspective: 1900px;
+      position: relative;
+    }
+
+    /* Закрытая книга: развороты и навигация скрыты */
+    body.is-closed .book-spread,
+    body.is-closed .nav-bar {
+      display: none;
+    }
+
+    /* Обложка закрытой книги */
+    .book-cover {
+      grid-area: 1 / 1;
+      position: relative;
+      width: min(560px, 92vw);
+      aspect-ratio: 3 / 4.1;
+      border-radius: 6px 14px 14px 6px;
+      overflow: hidden;
+      cursor: pointer;
+      transform-origin: left center;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+      box-shadow:
+        -10px 16px 36px rgba(44, 34, 30, 0.32),
+        inset 18px 0 24px -12px rgba(0, 0, 0, 0.45),
+        inset -2px 0 6px rgba(255, 255, 255, 0.35);
+      background: #eae6df;
+      user-select: none;
+      z-index: 30;
+    }
+
+    .book-cover::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 26px;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.38) 0%,
+        rgba(255, 255, 255, 0.14) 45%,
+        rgba(0, 0, 0, 0.25) 100%
+      );
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .book-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.96) contrast(1.03);
+    }
+
+    .book-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(20, 18, 16, 0.54) 0%,
+        rgba(20, 18, 16, 0.22) 58%,
+        rgba(20, 18, 16, 0.08) 100%
+      );
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .cover-title-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .cover-title {
+      margin: 0;
+      padding: 14px 28px;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 5vw, 48px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fbf9f5;
+      background: rgba(24, 22, 20, 0.58);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 4px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .cover-hint {
+      margin-top: 14px;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(251, 249, 245, 0.92);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .book-cover.is-opening {
+      transform: rotateY(-115deg);
+      opacity: 0;
+      pointer-events: none;
     }
 
     .book-spread {
@@ -207,7 +315,6 @@
       100% { opacity: 0; }
     }
 
-    /* Лёгкий отклик левой страницы без смещения фото */
     .book-spread.turning-next .page-left {
       filter: brightness(0.985);
       transition: filter 0.6s ease;
@@ -352,10 +459,16 @@
       text-align: center;
     }
 
+    .book-spread .page-right .page-eyebrow,
+    .book-spread .page-right .page-title {
+      text-align: center;
+      width: 100%;
+    }
+
     .nav-bar {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       z-index: 5;
     }
 
@@ -410,6 +523,7 @@
         padding: 0;
         gap: 0;
       }
+      .book-cover,
       .nav-bar,
       .page-curl-overlay { display: none; }
       .book-stage {
@@ -435,9 +549,18 @@
     }
   </style>
 </head>
-<body>
+<body class="is-closed">
 
-  <main class="book-stage">
+  <main class="book-stage" id="bookStage">
+    <!-- ОБЛОЖКА ЗАКРЫТОЙ КНИГИ -->
+    <div class="book-cover" id="bookCover" role="button" tabindex="0" aria-label="Открыть книгу ИТОГИ 2026">
+      <img src="1000025523.jpg" alt="Обложка альбома ИТОГИ 2026" />
+      <div class="cover-title-wrap">
+        <h1 class="cover-title">ИТОГИ 2026</h1>
+        <div class="cover-hint">Нажмите, чтобы открыть</div>
+      </div>
+    </div>
+
     <!-- РАЗВОРОТ 1 -->
     <article class="book-spread active">
       <div class="page-curl-overlay"></div>
@@ -474,7 +597,7 @@
             <img src="1000025358.jpg" class="crop-top" alt="Праздничный образ" />
           </div>
         </div>
-        <div class="page-number">02 • подготовка к празднику</div>
+        <div class="page-number">02 • подготовка к празднику 2025</div>
       </section>
     </article>
 
@@ -484,7 +607,7 @@
       <section class="page page-left">
         <div>
           <div class="page-eyebrow">☆ memories & moments ☆</div>
-          <h1 class="page-title">январь 2026</h1>
+          <h1 class="page-title">Январь 2026</h1>
         </div>
 
         <figure class="hero-frame">
@@ -508,7 +631,7 @@
             <img src="1000025366.jpg" class="crop-center" alt="Праздничный новогодний стол" />
           </div>
         </div>
-        <div class="page-number">04 • новогодняя ночь</div>
+        <div class="page-number">04 • новогодняя ночь 2026</div>
       </section>
     </article>
 
@@ -524,9 +647,9 @@
 
         <div>
           <p class="caption-text">
-            прогулки в лесу с Каспером, различные настольные игры, большое количество вкусной еды, катание на коньках, походы в гости
+            Прогулки в лесу с Каспером, различные настольные игры, большое количество вкусной еды, катание на коньках, походы в гости
           </p>
-          <div class="page-number">05 • зимние каникулы</div>
+          <div class="page-number">05 • зимние каникулы 2026</div>
         </div>
       </section>
 
@@ -545,44 +668,104 @@
             <img src="1000025372.jpg" class="crop-center" alt="Вечерний Урай у красного сердца" />
           </div>
         </div>
-        <div class="page-number">06 • моменты с друзьями</div>
+        <div class="page-number">06 • моменты 2026</div>
       </section>
     </article>
 
+    <style>
+      [data-spread="4"] .page {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      [data-spread="4"] .caption-block {
+        margin-top: auto;
+      }
+      [data-spread="4"] .spread-4-grid-2x2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--grid-gap, 12px);
+        margin-top: 12px;
+      }
+      [data-spread="4"] .spread-4-grid-2x2 .card {
+        aspect-ratio: 1 / 1;
+        width: 100%;
+        overflow: hidden;
+      }
+      [data-spread="4"] .spread-4-grid-2x2 .card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      [data-spread="4"] .pos-s4-l1 { object-position: 50% 35%; }
+      [data-spread="4"] .pos-s4-l2 { object-position: 50% 35%; }
+      [data-spread="4"] .pos-s4-l3 { object-position: 50% 45%; }
+      [data-spread="4"] .pos-s4-l4 { object-position: 50% 80%; }
+      [data-spread="4"] .pos-s4-r1 { object-position: 50% 35%; }
+      [data-spread="4"] .pos-s4-r2 { object-position: 50% 35%; }
+      [data-spread="4"] .pos-s4-r3 { object-position: 50% 30%; }
+      [data-spread="4"] .pos-s4-r4 { object-position: 50% 25%; }
+    </style>
+
     <!-- РАЗВОРОТ 4 -->
-    <article class="book-spread">
+    <article class="book-spread" data-spread="4">
       <div class="page-curl-overlay"></div>
+
       <section class="page page-left">
-        <div class="page-eyebrow">☆ memories & moments ☆</div>
-
-        <figure class="hero-frame">
-          <img src="1000025374.jpg" class="crop-top" alt="На катке всей компанией" />
-        </figure>
-
         <div>
+          <div class="page-eyebrow">☆ winter 2026 ☆</div>
+        </div>
+
+        <div class="spread-4-grid-2x2">
+          <div class="card">
+            <img src="1000025374.jpg" class="pos-s4-l1" alt="Каток компанией" />
+          </div>
+          <div class="card">
+            <img src="1000025370.jpg" class="pos-s4-l2" alt="На катке вместе" />
+          </div>
+          <div class="card">
+            <img src="10000253721.jpg" class="pos-s4-l3" alt="Урай" />
+          </div>
+          <div class="card">
+            <img src="1000025518.jpg" class="pos-s4-l4" alt="Дома с котом" />
+          </div>
+        </div>
+
+        <div class="caption-block">
           <p class="caption-text">
-            приезд Гоцулаков, катание на плюшках в Луговом, ДР подружки, предзащита диплома, горячие источники с родными
+            Приехал Андрюшка!!!
           </p>
-          <div class="page-number">07 • каток и зима</div>
+          <div class="page-number">7 • Урай 2026</div>
         </div>
       </section>
 
       <section class="page page-right">
-        <div class="photo-grid grid-2x2">
+        <div>
+          <div class="page-eyebrow">☆ memories ☆</div>
+        </div>
+
+        <div class="spread-4-grid-2x2">
           <div class="card">
-            <img src="1000025378.jpg" class="crop-top" alt="Предзащита диплома" />
+            <img src="1000025378.jpg" class="pos-s4-r1" alt="Предзащита диплома" />
           </div>
           <div class="card">
-            <img src="1000025377.jpg" class="crop-top" alt="Горячие источники с родными" />
+            <img src="1000025377.jpg" class="pos-s4-r2" alt="Горячие источники с родными" />
           </div>
           <div class="card">
-            <img src="1000025376.jpg" class="crop-top" alt="День рождения подружки" />
+            <img src="1000025376.jpg" class="pos-s4-r3" alt="ДР подружки" />
           </div>
           <div class="card">
-            <img src="1000025375.jpg" class="crop-top" alt="Эмоциональный портрет" />
+            <img src="1000025375.jpg" class="pos-s4-r4" alt="Портрет" />
           </div>
         </div>
-        <div class="page-number">08 • события зимы</div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Катание на плюшках в Луговом, ДР подружки, предзащита диплома, горячие источники с родными
+          </p>
+          <div class="page-number">8 • Тюмень 2026</div>
+        </div>
       </section>
     </article>
 
@@ -609,7 +792,7 @@
 
         <div class="caption-block">
           <p class="caption-text">
-            получила долгожданный диплом!!! (Пока не пригодился)
+            Получила долгожданный диплом!!! (Пока не пригодился)
           </p>
           <div class="page-number">09 • февраль 2026</div>
         </div>
@@ -633,33 +816,868 @@
 
         <div class="caption-block">
           <p class="caption-text">
-            юбилей подружки
+            Юбилей подружки
           </p>
-          <div class="page-number">10 • праздник</div>
+          <div class="page-number">10 • праздник 2026</div>
         </div>
       </section>
     </article>
+
+    <style>
+      .grid-2-cols {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr;
+        margin-top: 12px;
+      }
+    </style>
+
+    <!-- РАЗВОРОТ 6 -->
+    <article class="book-spread">
+      <div class="page-curl-overlay"></div>
+      <section class="page page-left">
+        <div class="page-eyebrow">☆ renovation & moving ☆</div>
+
+        <figure class="hero-frame">
+          <img src="1000025397.jpg" class="crop-center" alt="Квартира в процессе ремонта" />
+        </figure>
+
+        <div>
+          <p class="caption-text">
+            Начало ремонта, продали мебель, собрали вещи, сняли линолеум и обои, съезжаем с квартиры, чтобы постелили полы
+          </p>
+          <div class="page-number">11 • начало ремонта 2026</div>
+        </div>
+      </section>
+
+      <section class="page page-right">
+        <div>
+          <div class="page-eyebrow">☆ spring light ☆</div>
+          <h2 class="page-title">Март 2026</h2>
+        </div>
+
+        <div class="photo-grid grid-2-cols">
+          <div class="card">
+            <img src="1000025398.jpg" class="crop-center" alt="Тюльпаны и ужин 8 марта" />
+          </div>
+          <div class="card">
+            <img src="1000025399.jpg" class="crop-center" alt="Свет из окна в спальне" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            8 Марта уже дома. Но от бесконечного мытья всех поверхностей пока не удается избавиться.
+          </p>
+          <p class="caption-text" style="margin-top: 6px;">
+            Понимаю, что безумно нравится этот свет из окна в спальне
+          </p>
+          <div class="page-number">12 • март 2026</div>
+        </div>
+      </section>
+    </article>
+
+    <!-- РАЗВОРОТ 7 -->
+    <article class="book-spread">
+      <div class="page-curl-overlay"></div>
+      <section class="page page-left">
+        <div>
+          <div class="page-eyebrow">☆ renovation &amp; comfort ☆</div>
+          <h2 class="page-title">Апрель 2026</h2>
+        </div>
+
+        <div class="photo-grid grid-2x2" style="margin-top: 12px;">
+          <div class="card">
+            <img src="1000025400.jpg" class="crop-center" alt="Отдых на матрасе у окна" />
+          </div>
+          <div class="card">
+            <img src="1000025401.jpg" class="crop-low" alt="Надувной матрас в комнате" />
+          </div>
+          <div class="card">
+            <img src="1000025416.jpg" class="crop-center" alt="Комната со стремянкой во время ремонта" />
+          </div>
+          <div class="card">
+            <video src="1000025402.mp4" autoplay loop muted playsinline controls></video>
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Продолжение ремонта, красим обои, продолжаем спать на надувном матрасе, НО совсем скоро покупаем идеальный матрас
+          </p>
+          <div class="page-number">13 • апрель 2026</div>
+        </div>
+      </section>
+
+      <section class="page page-right">
+        <div>
+          <div class="page-eyebrow">☆ spring days ☆</div>
+          <h2 class="page-title">Май 2026</h2>
+        </div>
+
+        <div class="photo-grid grid-2x2" style="margin-top: 12px;">
+          <div class="card">
+            <img src="1000025418.jpg" class="crop-top" alt="Праздник с шарами и гирляндой" />
+          </div>
+          <div class="card">
+            <img src="1000025417.jpg" class="crop-top" alt="Вечерняя компания друзей" />
+          </div>
+          <div class="card">
+            <img src="1000025420.jpg" class="crop-top" alt="Общее фото вечером" />
+          </div>
+          <div class="card">
+            <style>.crop-girls-1000025419 { object-position: 25% 45%; }</style>
+            <img src="1000025419.jpg" class="crop-girls-1000025419" alt="Прогулка вечером у памятника" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Начались теплые майские денечки + праздники, а кто мы такие чтобы их пропускать?
+          </p>
+          <div class="page-number">14 • май 2026</div>
+        </div>
+      </section>
+    </article>
+
+    <style>
+      .grid-video-left-2-right {
+        grid-template-columns: 1.15fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        margin-top: 12px;
+      }
+      .grid-video-left-2-right .card-tall-video {
+        grid-row: 1 / span 2;
+        grid-column: 1;
+      }
+    </style>
+
+    <!-- РАЗВОРОТ 8 -->
+    <article class="book-spread">
+      <div class="page-curl-overlay"></div>
+      <section class="page page-left">
+        <div>
+          <div class="page-eyebrow">☆ music &amp; roadtrip ☆</div>
+          <h2 class="page-title">Июль 2026</h2>
+        </div>
+
+        <div class="photo-grid grid-2x2" style="margin-top: 12px;">
+          <div class="card">
+            <video src="1000025421.mp4" autoplay loop muted playsinline controls></video>
+          </div>
+          <div class="card">
+            <img src="1000025422.jpg" class="crop-center" alt="Июль 2026 — фото 1" />
+          </div>
+          <div class="card">
+            <img src="1000025423.jpg" class="crop-center" alt="Июль 2026 — фото 2" />
+          </div>
+          <div class="card">
+            <video src="1000025424.mp4" autoplay loop muted playsinline controls></video>
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Концерт шляпников и съездили в Екб на ночь музыки
+          </p>
+          <div class="page-number">15 • июнь 2026</div>
+        </div>
+      </section>
+
+      <section class="page page-right">
+        <div>
+          <div class="page-eyebrow">☆ rollers &amp; birthdays ☆</div>
+          <h2 class="page-title">Июль 2026</h2>
+        </div>
+
+        <div class="photo-grid grid-video-left-2-right">
+          <div class="card card-tall-video">
+            <video src="1000025425.mp4" autoplay loop muted playsinline controls></video>
+          </div>
+          <div class="card">
+            <img src="1000025426.jpg" class="crop-center" alt="Июль 2026 — квадрат 1" />
+          </div>
+          <div class="card">
+            <img src="1000025427.jpg" class="crop-center" alt="Июль 2026 — квадрат 2" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Покаталась на роликах впервые за долгое время, др Андрея и Димы
+          </p>
+          <div class="page-number">16 • июль 2026</div>
+        </div>
+      </section>
+    </article>
+
+    <style>
+      .crop-wedding-1000025433 {
+        object-position: 50% 55%;
+      }
+    </style>
+
+    <!-- РАЗВОРОТ 9 -->
+    <article class="book-spread">
+      <div class="page-curl-overlay"></div>
+      <section class="page page-left">
+        <div>
+          <div class="page-eyebrow">☆ open air &amp; reset ☆</div>
+        </div>
+
+        <div class="photo-grid grid-2x2" style="margin-top: 12px;">
+          <div class="card">
+            <video src="1000025428.mp4" autoplay loop muted playsinline controls></video>
+          </div>
+          <div class="card">
+            <img src="1000025429.jpg" class="crop-center" alt="Август 2026 — фото 1" />
+          </div>
+          <div class="card">
+            <img src="1000025430.jpg" class="crop-center" alt="Август 2026 — фото 2" />
+          </div>
+          <div class="card">
+            <img src="1000025431.jpg" class="crop-center" alt="Август 2026 — фото 3" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Немыслимое количество раз на точке опенэире в этом году
+          </p>
+          <p class="caption-text" style="margin-top: 6px;">
+            И просто заболеваю (не связано между собой)
+          </p>
+          <div class="page-number">17 • хз 2026</div>
+        </div>
+      </section>
+
+      <section class="page page-right">
+        <div>
+          <div class="page-eyebrow">☆ weddings &amp; nights ☆</div>
+          <h2 class="page-title">Август 2026</h2>
+        </div>
+
+        <div class="photo-grid grid-2x2" style="margin-top: 12px;">
+          <div class="card">
+            <img src="1000025432.jpg" class="crop-top" alt="Свадьба Маши и Димы — фото 1" />
+          </div>
+          <div class="card">
+            <img src="1000025433.jpg" class="crop-wedding-1000025433" alt="Свадьба Маши и Димы — фото 2" />
+          </div>
+          <div class="card">
+            <img src="1000025434.jpg" class="crop-center" alt="Август 2026 — тусовка 1" />
+          </div>
+          <div class="card">
+            <img src="1000025435.jpg" class="crop-center" alt="Август 2026 — тусовка 2" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Еще больше немыслимое количество тусовок в августе, как минимум 2 свадьбы
+          </p>
+          <p class="caption-text" style="margin-top: 6px;">
+            Первая свадьба у Маши и Димы в русско народном стиле
+          </p>
+          <div class="page-number">18 • август 2026</div>
+        </div>
+      </section>
+    </article>
+
+    <!-- РАЗВОРОТ 10 -->
+    <article class="book-spread">
+      <div class="page-curl-overlay"></div>
+      <section class="page page-left">
+        <div>
+          <div class="page-eyebrow">☆ wedding day ☆</div>
+        </div>
+
+        <div class="photo-grid grid-2x2" style="margin-top: 12px;">
+          <div class="card">
+            <img src="1000025436.jpg" class="crop-top" alt="Свадьба Юли и Булата — фото 1" />
+          </div>
+          <div class="card">
+            <img src="1000025437.jpg" class="crop-top" alt="Свадьба Юли и Булата — фото 2" />
+          </div>
+          <div class="card">
+            <img src="1000025438.jpg" class="crop-center" alt="Свадьба Юли и Булата — фото 3" />
+          </div>
+          <div class="card">
+            <img src="1000025439.jpg" class="crop-center" alt="Свадьба Юли и Булата — фото 4" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Свадьба Юли и Булата (фотки от фотографа говно, там меня почти везде обрезали - считаю что намеренно)
+          </p>
+          <div class="page-number">19 • свадьба 2026</div>
+        </div>
+      </section>
+
+      <section class="page page-right">
+        <div>
+          <div class="page-eyebrow">☆ birthday surprise ☆</div>
+          <h2 class="page-title">Сентябрь 2026</h2>
+        </div>
+
+        <div class="photo-grid grid-2x2" style="margin-top: 12px;">
+          <div class="card">
+            <img src="1000025440.jpg" class="crop-top" alt="День рождения — фото 1" />
+          </div>
+          <div class="card">
+            <img src="1000025441.jpg" class="crop-top" alt="День рождения — фото 2" />
+          </div>
+          <div class="card">
+            <img src="1000025442.jpg" class="crop-center" alt="День рождения — фото 3" />
+          </div>
+          <div class="card">
+            <img src="1000025443.jpg" class="crop-center" alt="День рождения — фото 4" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Главное событие сентября - мой день рождения! И ко мне приехали всеее родные сюрпризом
+          </p>
+          <div class="page-number">20 • сентябрь 2026</div>
+        </div>
+      </section>
+    </article>
+
+    <style>
+      .spread-11-left-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px;
+        margin-top: 12px;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .spread-11-left-grid .card {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .spread-11-left-grid .card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    </style>
+
+    <!-- РАЗВОРОТ 11 -->
+    <article class="book-spread">
+      <div class="page-curl-overlay"></div>
+      <section class="page page-left">
+        <div>
+          <div class="page-eyebrow">☆ plans &amp; birthdays ☆</div>
+          <h2 class="page-title">Октябрь 2026</h2>
+        </div>
+
+        <div class="photo-grid spread-11-left-grid">
+          <div class="card">
+            <img src="1000025458.jpg" class="crop-top" alt="Празднование с друзьями вечером" />
+          </div>
+          <div class="card">
+            <img src="1000025459.png" class="crop-center" alt="Маршрут и билеты в Китай Trip.com" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Купили билеты в Китай!)
+          </p>
+          <p class="caption-text" style="margin-top: 6px;">
+            Отпраздновали др Виты и Германа
+          </p>
+          <div class="page-number">21 • октябрь 2026</div>
+        </div>
+      </section>
+
+      <section class="page page-right">
+        <div>
+          <div class="page-eyebrow">☆ level 10000 ☆</div>
+          <h2 class="page-title">Ноябрь 2026</h2>
+        </div>
+
+        <figure class="hero-frame" style="margin-top: 12px;">
+          <img src="1000025460.jpg" class="crop-center" alt="Поздравление с прохождением 10000 уровней" />
+        </figure>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            В любимой игре прохожу 10 тысяч уровней !!! Поздравляют, награждают
+          </p>
+          <div class="page-number">22 • ноябрь 2026</div>
+        </div>
+      </section>
+    </article>
+
+    <style>
+      [data-spread="12"] .page {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      [data-spread="12"] .page-right > div:first-child {
+        margin-bottom: 2px;
+      }
+      [data-spread="12"] .spread-12-top5-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px 12px;
+        width: 96%;
+        margin: 8px auto 0;
+      }
+      [data-spread="12"] .top5-item {
+        display: flex;
+        flex-direction: column;
+      }
+      [data-spread="12"] .top5-item .card {
+        aspect-ratio: 1 / 1;
+        width: 100%;
+        overflow: hidden;
+      }
+      [data-spread="12"] .top5-item .card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      [data-spread="12"] .top5-label {
+        margin-top: 4px;
+        font-size: 10.5px;
+        line-height: 1.15;
+        text-align: center;
+      }
+      [data-spread="12"] .caption-block {
+        margin-top: auto;
+        padding-top: 6px;
+      }
+      [data-spread="12"] .page-right .caption-text {
+        font-size: 11px;
+        line-height: 1.25;
+      }
+      [data-spread="12"] .pos-top5-5 { object-position: 55% 60%; }
+      [data-spread="12"] .pos-top5-4 { object-position: 50% 55%; }
+      [data-spread="12"] .pos-top5-3 { object-position: 50% 30%; }
+      [data-spread="12"] .pos-top5-2 { object-position: 50% 50%; }
+      [data-spread="12"] .page-left .card video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    </style>
+
+    <!-- РАЗВОРОТ 12 -->
+    <article class="book-spread" data-spread="12">
+      <div class="page-curl-overlay"></div>
+      <section class="page page-left">
+        <div>
+          <div class="page-eyebrow">☆ china & hainan ☆</div>
+          <h2 class="page-title">Декабрь 2026</h2>
+        </div>
+
+        <div class="photo-grid grid-2x2" style="margin-top: 12px;">
+          <div class="card">
+            <img src="1000025463.jpg" class="crop-center" alt="Декабрь 2026 — фото 1" />
+          </div>
+          <div class="card">
+            <img src="1000025464.jpg" class="crop-center" alt="Декабрь 2026 — фото 2" />
+          </div>
+          <div class="card">
+            <video src="1000025465.mp4" autoplay loop muted playsinline preload="metadata" controls></video>
+          </div>
+          <div class="card">
+            <img src="1000025466.jpg" class="crop-center" alt="Декабрь 2026 — фото 3" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Стартуем в Китай
+          </p>
+          <div class="page-number">23 • проезд 2026</div>
+        </div>
+      </section>
+
+      <section class="page page-right">
+        <div>
+          <div class="page-eyebrow">☆ top 5 moments ☆</div>
+        </div>
+
+        <div class="spread-12-top5-grid">
+          <div class="top5-item">
+            <div class="card">
+              <img src="1000025472.jpg" class="pos-top5-5" alt="Ужин" />
+            </div>
+            <div class="top5-label">5. Вкусняцкий ужин</div>
+          </div>
+
+          <div class="top5-item">
+            <div class="card">
+              <img src="1000025471.jpg" class="pos-top5-4" alt="Серфинг в аквапарке" />
+            </div>
+            <div class="top5-label">4. Серфинг в аквапарке</div>
+          </div>
+
+          <div class="top5-item">
+            <div class="card">
+              <img src="1000025470.jpg" class="pos-top5-3" alt="Купание в море" />
+            </div>
+            <div class="top5-label">3. Нырнула в море первый раз за всю поездку и 2026 год</div>
+          </div>
+
+          <div class="top5-item">
+            <div class="card">
+              <img src="1000025469.jpg" class="pos-top5-2" alt="Новые кроссовки" />
+            </div>
+            <div class="top5-label">2. Покупка новых кроссовочек</div>
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Отпуск конечно очень насыщенный и может занять неимоверное количество слайдов, поэтому я выделю ТОП 5 моментов из отпуска
+          </p>
+          <div class="page-number">24 • китай 2026</div>
+        </div>
+      </section>
+    </article>
+
+    <style>
+      [data-spread="13"] .page {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      [data-spread="13"] .caption-block {
+        margin-top: auto;
+      }
+      [data-spread="13"] .page-title {
+        font-variant-numeric: lining-nums proportional-nums;
+        font-feature-settings: "lnum" 1, "pnum" 1;
+      }
+      [data-spread="13"] .spread-13-top1-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: var(--grid-gap, 12px);
+        margin-top: 12px;
+        flex: 1;
+        min-height: 0;
+      }
+      [data-spread="13"] .spread-13-top1-grid .card {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      [data-spread="13"] .spread-13-top1-grid .card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      [data-spread="13"] .spread-13-grid-2x2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--grid-gap, 12px);
+        margin-top: 12px;
+      }
+      [data-spread="13"] .spread-13-grid-2x2 .card {
+        aspect-ratio: 1 / 1;
+        width: 100%;
+        overflow: hidden;
+      }
+      [data-spread="13"] .spread-13-grid-2x2 .card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      [data-spread="13"] .pos-top1-a { object-position: 50% 45%; }
+      [data-spread="13"] .pos-top1-b { object-position: 50% 52%; }
+      [data-spread="13"] .pos-winter-1 { object-position: 50% 55%; }
+      [data-spread="13"] .pos-winter-2 { object-position: 50% 60%; }
+      [data-spread="13"] .pos-winter-3 { object-position: 50% 42%; }
+      [data-spread="13"] .pos-winter-4 { object-position: 50% 30%; }
+    </style>
+
+    <!-- РАЗВОРОТ 13 -->
+    <article class="book-spread" data-spread="13">
+      <div class="page-curl-overlay"></div>
+      <section class="page page-left">
+        <div>
+          <div class="page-eyebrow">☆ one piece ☆</div>
+          <h2 class="page-title">ТОП -1</h2>
+        </div>
+
+        <div class="spread-13-top1-grid">
+          <div class="card">
+            <img src="1000025473.jpg" class="pos-top1-a" alt="Обвес с Тони Тони Чоппером крупно" />
+          </div>
+          <div class="card">
+            <img src="1000025474.jpg" class="pos-top1-b" alt="Обвес с Тони Тони Чоппером на сумке" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Покупка обвеса с Тони Тони Чоппером
+          </p>
+          <div class="page-number">25 • китай 2026</div>
+        </div>
+      </section>
+
+      <section class="page page-right">
+        <div>
+          <div class="page-eyebrow">☆ winter &amp; new year ☆</div>
+        </div>
+
+        <div class="spread-13-grid-2x2">
+          <div class="card">
+            <img src="1000025485.jpg" class="pos-winter-1" alt="Полароид с мандаринами и мишкой" />
+          </div>
+          <div class="card">
+            <img src="1000025515.jpg" class="pos-winter-2" alt="Комната с гирляндами и ёлкой" />
+          </div>
+          <div class="card">
+            <img src="1000025516.jpg" class="pos-winter-3" alt="Украшение ёлки дома" />
+          </div>
+          <div class="card">
+            <img src="1000025517.jpg" class="pos-winter-4" alt="На катке с девочками" />
+          </div>
+        </div>
+
+        <div class="caption-block">
+          <p class="caption-text">
+            Возвращение в Россию, настоящая зима, ощущение приближения Нового года
+          </p>
+          <p class="caption-text" style="margin-top: 6px;">
+            Украсили дом к Новому году, сходили на каток с девочками
+          </p>
+          <div class="page-number">26 • декабрь 2026</div>
+        </div>
+      </section>
+    </article>
+    <style>
+  [data-spread="14"] .page {
+    padding: 26px 32px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  [data-spread="14"] .page-header {
+    text-align: center;
+    width: 100%;
+    margin-bottom: 4px;
+  }
+
+  /* Треугольник: 1-е место сверху, 2-е и 3-е снизу */
+  [data-spread="14"] .circles-triangle {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-items: center;
+    gap: 8px 18px;
+    padding: 4px 0 2px;
+  }
+
+  [data-spread="14"] .circle-slot--first {
+    grid-column: 1 / -1;
+  }
+
+  [data-spread="14"] .circle-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 270px;
+  }
+
+  [data-spread="14"] .circle-slot--first .circle-item {
+    max-width: 300px;
+  }
+
+  /* Увеличенные кружки (~1.3x) без обводки Telegram */
+  [data-spread="14"] .tg-circle {
+    width: clamp(168px, 16.5vw, 196px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    background: #ffffff;
+    padding: 5px;
+    box-shadow:
+      0 8px 22px rgba(44, 34, 30, 0.16),
+      inset 0 0 0 1px rgba(200, 157, 124, 0.35);
+  }
+
+  [data-spread="14"] .circle-slot--first .tg-circle {
+    width: clamp(188px, 18.5vw, 220px);
+  }
+
+  [data-spread="14"] .tg-circle-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  [data-spread="14"] .tg-circle video,
+  [data-spread="14"] .tg-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.18);
+    transform-origin: center center;
+  }
+
+  /* Шрифт подписей в едином стиле с альбомом */
+  [data-spread="14"] .circle-caption {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-style: italic;
+    line-height: 1.42;
+    color: var(--text-muted);
+    text-align: center;
+    max-width: 280px;
+  }
+
+  [data-spread="14"] .circle-caption strong {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  [data-spread="14"] .page-number {
+    text-align: center;
+    margin-top: 4px;
+  }
+</style>
+
+<!-- РАЗВОРОТ 14 -->
+<article class="book-spread" data-spread="14">
+  <div class="page-curl-overlay"></div>
+
+  <!-- Левая страница: Топ 3 поездки Андрея -->
+  <section class="page page-left">
+    <div class="page-header">
+      <div class="page-eyebrow">☆ telegram circles ☆</div>
+      <h2 class="page-title">Топ 3 поездки Андрея</h2>
+    </div>
+
+    <div class="circles-triangle">
+      <div class="circle-item circle-slot--first">
+        <div class="tg-circle">
+          <div class="tg-circle-inner">
+            <video src="video_1.mp4" autoplay loop muted playsinline preload="metadata" controls></video>
+          </div>
+        </div>
+        <div class="circle-caption"><strong>1 место</strong> — Китай</div>
+      </div>
+
+      <div class="circle-item">
+        <div class="tg-circle">
+          <div class="tg-circle-inner">
+            <video src="top3-trip-2.mp4" autoplay loop muted playsinline preload="metadata" controls></video>
+          </div>
+        </div>
+        <div class="circle-caption"><strong>2 место</strong> — Шерегеш</div>
+      </div>
+
+      <div class="circle-item">
+        <div class="tg-circle">
+          <div class="tg-circle-inner">
+            <video src="top3-trip-3.mp4" autoplay loop muted playsinline preload="metadata" controls></video>
+          </div>
+        </div>
+        <div class="circle-caption"><strong>3 место</strong> — Тургояк</div>
+      </div>
+    </div>
+
+    <div class="page-number">27 • поездки 2026</div>
+  </section>
+
+  <!-- Правая страница: Топ 3 пьянки Андрея -->
+  <section class="page page-right">
+    <div class="page-header">
+      <div class="page-eyebrow">☆ telegram circles ☆</div>
+      <h2 class="page-title">Топ 3 пьянки Андрея</h2>
+    </div>
+
+    <div class="circles-triangle">
+      <div class="circle-item circle-slot--first">
+        <div class="tg-circle">
+          <div class="tg-circle-inner">
+            <video src="top3-party-1.mp4" autoplay loop muted playsinline preload="metadata" controls></video>
+          </div>
+        </div>
+        <div class="circle-caption"><strong>1 место</strong> — Корпоратив Круг в баре Выход 19.12.26</div>
+      </div>
+
+      <div class="circle-item">
+        <div class="tg-circle">
+          <div class="tg-circle-inner">
+            <video src="top3-party-2.mp4" autoplay loop muted playsinline preload="metadata" controls></video>
+          </div>
+        </div>
+        <div class="circle-caption"><strong>2 место</strong> — Др Шела на даче 24.05.26</div>
+      </div>
+
+      <div class="circle-item">
+        <div class="tg-circle">
+          <div class="tg-circle-inner">
+            <video src="top3-party-3.mp4" autoplay loop muted playsinline preload="metadata" controls></video>
+          </div>
+        </div>
+        <div class="circle-caption"><strong>3 место</strong> — Гулянка с Шушариными* (Ерм.бани, ДР мамы, качаем + три заведения) 11.09.26</div>
+      </div>
+    </div>
+
+    <div class="page-number">28 • вечеринки 2026</div>
+  </section>
+</article>
   </main>
 
   <!-- Навигация -->
   <nav class="nav-bar">
+    <button class="nav-btn" id="coverBtn" onclick="closeBook()">Обложка</button>
     <button class="nav-btn" id="prevBtn" onclick="changeSpread(-1)">← Назад</button>
-    <span class="nav-indicator" id="indicator">Разворот 1 / 5</span>
+    <span class="nav-indicator" id="indicator">Разворот 1 / 13</span>
     <button class="nav-btn" id="nextBtn" onclick="changeSpread(1)">Вперёд →</button>
   </nav>
 
   <script>
     let current = 0;
     let isAnimating = false;
+    let coverTimer = null;
+
+    const cover = document.getElementById('bookCover');
     const spreads = document.querySelectorAll('.book-spread');
     const indicator = document.getElementById('indicator');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
 
     function syncVideos() {
+      const isClosed = document.body.classList.contains('is-closed');
       spreads.forEach((spread, i) => {
         spread.querySelectorAll('video').forEach((video) => {
-          if (i === current) {
+          if (!isClosed && i === current) {
             video.play().catch(() => {});
           } else {
             video.pause();
@@ -674,7 +1692,38 @@
       nextBtn.disabled = current === spreads.length - 1;
     }
 
+    function openBook() {
+      if (!document.body.classList.contains('is-closed') || isAnimating) return;
+      isAnimating = true;
+      clearTimeout(coverTimer);
+
+      cover.style.display = '';
+      requestAnimationFrame(() => {
+        cover.classList.add('is-opening');
+      });
+
+      coverTimer = setTimeout(() => {
+        document.body.classList.remove('is-closed');
+        cover.style.display = 'none';
+        updateControls();
+        syncVideos();
+        isAnimating = false;
+      }, 650);
+    }
+
+    function closeBook() {
+      if (document.body.classList.contains('is-closed') || isAnimating) return;
+      clearTimeout(coverTimer);
+      document.body.classList.add('is-closed');
+      cover.style.display = '';
+      requestAnimationFrame(() => {
+        cover.classList.remove('is-opening');
+      });
+      syncVideos();
+    }
+
     function changeSpread(step) {
+      if (document.body.classList.contains('is-closed')) return;
       const next = current + step;
       if (isAnimating || next < 0 || next >= spreads.length) return;
 
@@ -700,7 +1749,22 @@
       }, duration);
     }
 
+    cover.addEventListener('click', openBook);
+    cover.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openBook();
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('is-closed')) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openBook();
+        }
+        return;
+      }
       if (e.key === 'ArrowRight') changeSpread(1);
       if (e.key === 'ArrowLeft') changeSpread(-1);
     });
